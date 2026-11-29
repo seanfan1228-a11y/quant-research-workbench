@@ -59,8 +59,14 @@ function operations(){const op=data.operations||{alerts:[],last_attempt:{}},a=op
   if(op.recovery)el('attempt').innerHTML+=row('额外只读重试',op.recovery.retries_used+' / '+op.recovery.retry_budget)+row('恢复核验',op.recovery.verified_after_recovery?'恢复后完整性核验通过':op.recovery.retries_used?'未确认恢复成功':'本次无需重试');
   if(data.agent_research?.status==='ready')el('decision').innerHTML+=`<br><a href="../agent_review/研究决策简报.md">查看候选变化与风险解释 ↗</a>`;
 }
+function pnlBar(amount,extent){
+ const width=50*Math.abs(amount)/extent;
+ return `<span aria-hidden="true" style="display:block;position:relative;height:7px;min-width:60px;background:linear-gradient(90deg,transparent 49.5%,#758498 50%,transparent 50.5%)"><i style="position:absolute;top:2px;height:4px;border-radius:2px;left:${amount<0?50-width:50}%;width:${width}%;background:${amount<0?'#d17c53':'#339b87'}"></i></span>`;
+}
 function holdings(){
-  el('holding-rows').innerHTML=data.holdings.map((r,i)=>`<tr><td><button type="button" data-holding="${i}" aria-pressed="${i===selectedHolding}">${esc(r.name)}<small>${esc(r.code)}</small></button></td><td>${r.trace?r.trace.currently_candidate?'仍在名单':'已不在名单':'未知'}</td><td>${num(r.value)}</td><td>${pct(r.weight)}</td><td>${num(r.net_pnl)}</td></tr>`).join('');
+  const amounts=data.holdings.map(r=>r.net_pnl).filter(Number.isFinite);
+  const extent=Math.max(1,...amounts.map(Math.abs));
+  el('holding-rows').innerHTML=data.holdings.map((r,i)=>`<tr><td><button type="button" data-holding="${i}" aria-pressed="${i===selectedHolding}">${esc(r.name)}<small>${esc(r.code)}</small></button></td><td>${r.trace?r.trace.currently_candidate?'仍在名单':'已不在名单':'未知'}</td><td>${num(r.value)}</td><td>${pct(r.weight)}</td><td>${num(r.net_pnl)}${Number.isFinite(r.net_pnl)?pnlBar(r.net_pnl,extent):''}</td></tr>`).join('');
   document.querySelectorAll('[data-holding]').forEach(b=>b.addEventListener('click',()=>{selectedHolding=Number(b.dataset.holding);holdings();}));
   const r=data.holdings[selectedHolding];if(!r){el('holding-detail').textContent='当前为空仓，尚无持仓可追溯。';return;}const t=r.trace;
   if(!t){el('holding-detail').textContent='该快照不含新增的追溯字段，请刷新最新工作台。';return;}
@@ -68,19 +74,59 @@ function holdings(){
 }
 function selectTab(name){activeTab=name;headerState();if(activeMarket!=='cn'){renderMarket();return;}document.querySelectorAll('[role=tabpanel]').forEach(s=>s.hidden=s.id!==name);if(name==='overview')chart();}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>selectTab(b.id.slice(4))));
+for(const key of ['score','0','1','2','3','move']){
+ el('sort-by-'+key).addEventListener('click',()=>{
+   el('candidate-sort').value=key;
+   page=0;selected=-1;candidates();
+ });
+}
+function historyFor(code){
+ const history=window.CANDIDATE_TRENDS;
+ return history?.asof===data.market_date ? history.prices[code] || [] : [];
+}
+function priceMove(code){
+ const values=historyFor(code);
+ return values.length>1 && values[0]>0 && values.at(-1)>0 ? values.at(-1)/values[0]-1 : null;
+}
+function priceLine(code){
+ const values=historyFor(code), valid=values.filter(Number.isFinite);
+ if(valid.length<2)return '<small>记录不足</small>';
+ const lo=Math.min(...valid), hi=Math.max(...valid), dates=window.CANDIDATE_TRENDS.dates;
+ const day=i=>Date.parse(dates[i]+'T00:00:00Z');
+ const span=day(dates.length-1)-day(0);
+ let previous=false, path='';
+ values.forEach((price,i)=>{
+   if(Number.isFinite(price)){
+     const x=3+88*(day(i)-day(0))/span, y=hi===lo?14:25-22*(price-lo)/(hi-lo);
+     path+=(previous?' L':' M')+x.toFixed(1)+' '+y.toFixed(1);
+   }
+   previous=Number.isFinite(price);
+ });
+ const label=dates[0]+' 至 '+dates.at(-1)+'，'+valid.length+' 个收盘价，区间 '+num(lo,2)+'–'+num(hi,2)+' 元';
+ return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 94 28" style="width:94px;height:28px;color:var(--accent)"><title>${esc(label)}</title><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
 function candidates(){
  const q=(el('candidate-search').value||'').trim().toLowerCase(),industry=el('candidate-industry').value||'';
- const filtered=data.candidates.map((r,i)=>({...r,index:i})).filter(r=>(!q||(r.name+' '+r.code).toLowerCase().includes(q))&&(!industry||r.industry===industry));
- filtered.sort(el('candidate-sort').value==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-CN'):(a,b)=>b.score-a.score);
+ const held=new Set(data.holdings.map(h=>h.code)), scope=el('candidate-scope').value;
+ const filtered=data.candidates.map((r,i)=>({...r,index:i})).filter(r=>(!q||(r.name+' '+r.code).toLowerCase().includes(q))&&(!industry||r.industry===industry)&&(scope!=='held'||held.has(r.code)));
+ const key=el('candidate-sort').value;
+ const rank=r=>key==='move'?priceMove(r.code):/^[0-3]$/.test(key)?r.factors[Number(key)]:r.score;
+ filtered.sort(key==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-CN'):(a,b)=>(rank(b)??-Infinity)-(rank(a)??-Infinity)||a.index-b.index);
+ const dates=window.CANDIDATE_TRENDS?.asof===data.market_date?window.CANDIDATE_TRENDS.dates:[];
+ el('trend-period').textContent=dates.length?`不复权收盘价 · ${dates[0]} 至 ${dates.at(-1)} · ${dates.length} 期快照 · 各行独立纵轴`:'暂无同期价格快照';
  page=Math.min(page,Math.max(0,Math.ceil(filtered.length/10)-1));const visible=filtered.slice(page*10,page*10+10);
  if(!visible.some(r=>r.index===selected))selected=visible[0]?.index??-1;
- el('candidate-rows').innerHTML=visible.map(r=>`<tr><td><button type="button" data-stock="${r.index}" aria-pressed="${r.index===selected}">${esc(r.name)}<small>${esc(r.code)}</small></button></td><td>${esc(r.industry)}</td><td>${num(r.score,1)}</td><td>${pct(1/data.strategy_config.topk)}</td></tr>`).join('')||'<tr><td colspan="4">没有匹配的候选，请清空搜索或切回全部行业。</td></tr>';
+ el('candidate-rows').innerHTML=visible.map(r=>{
+   const move=priceMove(r.code);
+   const scores=r.factors.map(v=>`<td><strong>${num(v,1)}</strong><div class="track" aria-hidden="true"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%"></div></div></td>`).join('');
+   return `<tr><td><button type="button" data-stock="${r.index}" aria-pressed="${r.index===selected}">${esc(r.name)}<small>${esc(r.code.split('.')[0])} · ${esc(r.industry)}</small></button></td><td>${priceLine(r.code)}</td><td>${move===null?'—':signed(move,pct)}</td><td><strong>${num(r.score,1)}</strong></td>${scores}</tr>`;
+ }).join('')||'<tr><td colspan="8">当前条件下没有候选股票。</td></tr>';
  el('candidate-page').textContent=filtered.length?`${page*10+1}–${Math.min(page*10+10,filtered.length)} / ${filtered.length} 个匹配 · 全部 ${data.candidates.length} 只`:'0 个匹配';
  el('prev').disabled=page===0;el('next').disabled=(page+1)*10>=filtered.length;
  document.querySelectorAll('[data-stock]').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.stock);candidates();}));detail();
 }
-for(const id of ['candidate-search','candidate-industry','candidate-sort'])el(id).addEventListener(id==='candidate-search'?'input':'change',()=>{page=0;selected=-1;candidates();});
-function detail(){const r=data.candidates[selected];el('detail').hidden=!r;if(!r){el('detail').innerHTML='';return;}el('detail').innerHTML=`<h2>${esc(r.name)} · 综合分 ${num(r.score,1)}</h2><p class="muted">${esc(r.code)} · ${esc(r.industry)}</p><div class="factors">${['动量','低波动','价值','质量'].map((name,i)=>`<div>${name} ${num(r.factors[i],1)}<div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(r.factors[i])))}%"></div></div><span class="muted">权重 ${pct(data.strategy_config.weights[i])}</span></div>`).join('')}</div>`;}
+for(const id of ['candidate-search','candidate-industry','candidate-scope','candidate-sort'])el(id).addEventListener(id==='candidate-search'?'input':'change',()=>{page=0;selected=-1;candidates();});
+function detail(){const r=data.candidates[selected];el('detail').hidden=!r;if(!r){el('detail').innerHTML='';return;}const holding=data.holdings.find(h=>h.code===r.code);el('detail').innerHTML=`<h2>${esc(r.name)} · 综合分 ${num(r.score,1)}</h2><p class="muted">${esc(r.code)} · ${esc(r.industry)} · 候选目标 ${pct(1/data.strategy_config.topk)} · 模拟实际持仓 ${holding?pct(holding.weight):'0%'}${holding?.trace?.signal_date?' · 信号日 '+esc(holding.trace.signal_date):''}</p><div class="factors">${['动量','低波动','价值','质量'].map((name,i)=>`<div>${name} ${num(r.factors[i],1)}<div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(r.factors[i])))}%"></div></div><span class="muted">权重 ${pct(data.strategy_config.weights[i])}</span></div>`).join('')}</div>`;}
 el('prev').addEventListener('click',()=>{page--;selected=page*10;candidates();});el('next').addEventListener('click',()=>{page++;selected=page*10;candidates();});
 function chart(){if(activeMarket!=='cn'||!data?.metrics)return;const svg=el('navchart'),width=svg.getBoundingClientRect().width;if(width<100)return;const rows=data.nav;if(!rows.length){svg.innerHTML='<text x="20" y="35">暂无前瞻记录</text>';return;}const H=270,L=58,R=22,T=20,B=43,values=rows.map(r=>r.nav/1e6),min=Math.min(1,...values),max=Math.max(1,...values),pad=Math.max((max-min)*.2,.001),lo=min-pad,hi=max+pad,x=i=>L+i*(width-L-R)/Math.max(1,rows.length-1),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);svg.setAttribute('viewBox',`0 0 ${width} ${H}`);let html='<title>前瞻模拟净值</title><desc>日期按记录顺序排列；包括空仓日期，不是独立样本外成绩。</desc>';[...new Set([min,1,max])].forEach(v=>html+=`<line class="line" x1="${L}" x2="${width-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-9}" y="${y(v)+4}" text-anchor="end">${v.toFixed(3)}</text>`);html+=`<defs><linearGradient id="nav-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5b95fa" stop-opacity=".2"/><stop offset="100%" stop-color="#5b95fa" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#nav-fill)" points="${x(0)},${H-B} ${values.map((v,i)=>x(i)+','+y(v)).join(' ')} ${x(values.length-1)},${H-B}"/><line x1="${L}" x2="${width-R}" y1="${y(1)}" y2="${y(1)}" stroke="#93a3bc" stroke-dasharray="4 5"/><polyline class="series" points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;[...new Set([0,Math.floor((rows.length-1)/2),rows.length-1])].forEach(i=>html+=`<text x="${x(i)}" y="${H-15}" text-anchor="${i===0?'start':i===rows.length-1?'end':'middle'}">${esc(rows[i].date.slice(5))}</text>`);svg.innerHTML=html;}
 function render(){
