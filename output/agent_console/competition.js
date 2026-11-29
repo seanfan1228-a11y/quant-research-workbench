@@ -2,7 +2,7 @@
 if(!d?.points?.length){$('status').textContent='尚无可验证的比赛报告。请导入完整的云端采集结果。';return;}
 const points=d.points,last=points.at(-1),full=['local_full','public_full'].includes(d.mode);$('mode').textContent=d.mode==='public_full'?'模拟盘 · 公开完整报告':full?'模拟盘 · 本地完整报告':'模拟盘 · 公开脱敏';
 const ageDays=Math.floor((Date.now()-Date.parse(last.date+'T00:00:00+08:00'))/86400000);
-if($('sync-status')) $('sync-status').textContent=(ageDays>4?'数据滞后：':'')+'报表截至 '+last.date+' · '+(d.synced_at?'云端最近同步 '+new Date(d.synced_at).toLocaleString('zh-CN',{timeZone:'Asia/Singapore'})+'（新加坡）':'尚未收到云端自动同步；当前为导入快照')+(ageDays>4?'。请检查云端采集任务，历史金额不是当前账户估值。':'。采集成功后自动更新；不是实时行情。');
+if($('sync-status')) $('sync-status').textContent=(ageDays>4?'数据滞后：':'')+'报表截至 '+last.date+' · '+(d.synced_at?'云端最近同步 '+new Date(d.synced_at).toLocaleString('zh-CN',{timeZone:'Asia/Singapore'})+'（新加坡）':'已载入校验后的报表快照')+(ageDays>4?'。请检查云端采集任务，历史金额不是当前账户估值。':'。采集成功后自动更新；不是实时行情。');
 const stats=d.statistics;
 const records=full?(d.records||[]):[], latestRecord=records.at(-1), money=v=>v==null?'—':(v>0?'+':'')+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),compactPct=v=>v==null?'—':(v>0?'+':'')+v.toFixed(4)+'%';
 const completePnl=records.length>1&&records.slice(1).every(r=>Number.isFinite(r.pnl));
