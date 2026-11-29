@@ -3,14 +3,30 @@ body:has(#daily-head){--gain:#ad3041;--loss:#08744d;--flat:#657382}
 [data-sign="1"],.metric strong[data-sign="1"]{color:var(--gain)}
 [data-sign="-1"],.metric strong[data-sign="-1"]{color:var(--loss)}
 [data-sign="0"],.metric strong[data-sign="0"]{color:var(--flat)}
-.daily-plot{margin:14px 0 18px}
-.daily-plot header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0;margin:0;max-width:none}
+.daily-plot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 14px;margin:16px 0 18px;font-variant-numeric:tabular-nums}
+.daily-plot header{display:grid;justify-items:end;gap:5px;padding:0;margin:0;max-width:none}
+.trend-readout span{display:block;color:var(--soft,#566a70);font-size:12px}
+.trend-readout strong{display:block;font-size:clamp(18px,2vw,24px);line-height:1.4;font-weight:650;overflow-wrap:anywhere}
 .daily-plot label,.daily-plot .legend{font-size:12px}
 .daily-plot select{font:inherit;color:inherit;border:1px solid var(--line,#c8d2dc);border-radius:5px;padding:4px 8px;background:var(--panel,#fff)}
-.daily-plot svg{display:block;width:100%;height:178px;margin:4px 0}
+.daily-plot svg{display:block;grid-column:1/-1;width:100%;height:180px;margin:6px 0 0;touch-action:pan-y;cursor:crosshair}
+.daily-plot svg:focus-visible{outline:2px solid var(--accent,#375b79);outline-offset:2px}
 .daily-plot svg text{font:11px system-ui,sans-serif;fill:var(--soft,#566a70)}
 .daily-plot .gridline{stroke:var(--line,#dbe2e6)}
 .daily-plot .baseline{stroke:var(--flat);stroke-dasharray:4 4}
+.daily-plot .date-guide{stroke:var(--flat);stroke-dasharray:2 4;opacity:.5}
 .daily-plot .gain-stop{stop-color:var(--gain)}.daily-plot .loss-stop{stop-color:var(--loss)}
 .daily-plot circle{fill:currentColor}
 .mini-trend{display:inline-block;vertical-align:middle;width:94px;height:28px;margin:0}
+.watchlist-trends th,.watchlist-trends td,.watchlist-trends button{white-space:nowrap}
+.watchlist-trends th:nth-child(2),.watchlist-trends td:nth-child(2){text-align:center}
+.watchlist-trends td[data-sign]{font-weight:600}
+@media(max-width:600px){
+  .daily-plot{gap:0 6px}
+  .daily-plot header label{font-size:0}
+  .daily-plot select{font-size:13px;min-height:34px}
+  .daily-plot .legend{font-size:11px}
+  .watchlist-trends th,.watchlist-trends td{padding-inline:8px}
+  .watchlist-trends .mini-trend,#candidate-rows .mini-trend{width:78px;height:26px}
+  #candidate-rows td:first-child button{white-space:nowrap}
+}

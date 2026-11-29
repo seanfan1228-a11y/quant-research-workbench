@@ -29,6 +29,16 @@ window.renderDailyTrend = function renderDailyTrend(host, rows, currency) {
   const ns = 'http://www.w3.org/2000/svg';
   const select = host.querySelector('select');
   const svg = host.querySelector('svg');
+  let readout = host.querySelector('.trend-readout');
+  if (!readout) {
+    readout = document.createElement('div');
+    readout.className = 'trend-readout';
+    readout.setAttribute('aria-atomic','true');
+    readout.id=host.id+'-value';
+    svg.setAttribute('aria-describedby',readout.id);
+    readout.innerHTML = '<span></span><strong></strong>';
+    host.prepend(readout);
+  }
   const amount = select.querySelector('[value="pnl"]');
   amount.hidden = !currency;
   if (!currency) select.value = 'rate';
@@ -48,21 +58,34 @@ window.renderDailyTrend = function renderDailyTrend(host, rows, currency) {
       parent.append(node);
       return node;
     };
+    svg.onpointermove = svg.onpointerdown = svg.onkeydown = null;
     if (!values.length) {
+      readout.hidden=true;
+      svg.removeAttribute('tabindex');
       add('text',{x:'5%',y:88}).textContent='当前区间暂无有效记录';
       return;
     }
+    readout.hidden=false;
     const label = isRate ? '单日收益率' : '单日损益';
-    svg.setAttribute('aria-label',label+'（'+unit+'），'+data[0].date+' 至 '+data.at(-1).date);
+    svg.setAttribute('aria-label',label+'（'+unit+'），'+data[0].date+' 至 '+data.at(-1).date+'。左右方向键查看各日数值。');
+    svg.setAttribute('tabindex','0');
+    // Use round tick intervals and reserve space for the widest axis label.
     const low=Math.min(0,...values), high=Math.max(0,...values);
-    const pad=(high-low)*0.08 || (isRate ? 0.01 : 1);
-    const y=v=>18+(high+pad-v)/(high-low+2*pad)*122;
-    const x=i=>data.length===1?'55%':(20+76*i/(data.length-1))+'%';
+    const rough=(high-low || (isRate ? 0.02 : 2))/4;
+    const power=10**Math.floor(Math.log10(rough));
+    const step=([1,2,2.5,5,10].find(v=>v >= rough/power) || 10)*power;
+    const first=low===0 && high===0 ? -1 : Math.floor(low/step);
+    const last=low===0 && high===0 ? 1 : Math.ceil(high/step);
+    const ticks=Array.from({length:last-first+1},(_,i)=>(first+i)*step);
+    const axisLabel=v=>v.toLocaleString('zh-CN',{maximumSignificantDigits:4})+(isRate?'%':'');
+    const width=svg.clientWidth || 640;
+    const left=Math.max(36,...ticks.map(v=>axisLabel(v).length*7+12)),right=width-12;
+    const y=v=>15+(last-v/step)/(last-first)*130;
+    const x=i=>data.length===1?(left+right)/2:left+(right-left)*i/(data.length-1);
     const zero=y(0);
-    for(const v of new Set([low,0,high])) {
-      add('line',{x1:'20%',x2:'96%',y1:y(v),y2:y(v),class:v===0?'baseline':'gridline'});
-      if(v===0 || Math.abs(y(v)-zero)>14)
-        add('text',{x:'18.5%',y:y(v)+4,'text-anchor':'end'}).textContent=isRate ? format(v) : v.toLocaleString('zh-CN',{maximumFractionDigits:2});
+    for(const v of ticks) {
+      add('line',{x1:left,x2:right,y1:y(v),y2:y(v),class:v===0?'baseline':'gridline'});
+      add('text',{x:left-8,y:y(v)+4,'text-anchor':'end'}).textContent=axisLabel(v);
     }
     const gradientId=host.id+'-ink';
     const g=add('linearGradient',{id:gradientId,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:0,y2:160},add('defs',{}));
@@ -78,14 +101,60 @@ window.renderDailyTrend = function renderDailyTrend(host, rows, currency) {
     });
     data.forEach((r,i)=>{
       if(!Number.isFinite(r.value)) return;
-      const dot=add('circle',{cx:x(i),cy:y(r.value),r:3.5,'data-sign':Math.sign(r.value)});
+      const dot=add('circle',{cx:x(i),cy:y(r.value),r:data.length>25?1.9:3.2,'data-sign':Math.sign(r.value)});
       add('title',{},dot).textContent=r.date+' · '+label+' '+format(r.value);
     });
     const tickIds=new Set([0,Math.floor((data.length-1)/2),data.length-1]);
     for(const i of tickIds){
-      add('text',{x:x(i),y:166,'text-anchor':data.length===1?'middle':i===0?'start':i===data.length-1?'end':'middle'}).textContent=data[i].date;
+      add('text',{x:x(i),y:169,'text-anchor':data.length===1?'middle':i===0?'start':i===data.length-1?'end':'middle'}).textContent=width<500 && data[i].date.slice(0,4)===data[0].date.slice(0,4)?data[i].date.slice(5):data[i].date;
     }
+    const guide=add('line',{y1:12,y2:149,class:'date-guide'});
+    const ring=add('rect',{width:12,height:12,rx:6,fill:'none',stroke:'currentColor','stroke-width':1.5});
+    let selected=-1;
+    function show(index) {
+      if(index===selected)return;
+      selected=index;
+      const r=data[index],valid=Number.isFinite(r.value);
+      readout.dataset.date=r.date;
+      readout.firstChild.textContent=r.date+' · '+label;
+      const number=readout.lastChild;
+      number.textContent=valid?format(r.value):'缺少记录';
+      number.dataset.sign=valid?Math.sign(r.value):'';
+      guide.setAttribute('x1',x(index));guide.setAttribute('x2',x(index));
+      ring.setAttribute('visibility',valid?'visible':'hidden');
+      if(valid){
+        ring.setAttribute('x',x(index)-6);ring.setAttribute('y',y(r.value)-6);
+        ring.setAttribute('data-sign',Math.sign(r.value));
+      }
+    }
+    function inspect(event) {
+      readout.setAttribute('aria-live','off');
+      const rel=event.clientX-svg.getBoundingClientRect().left;
+      const index=Math.round((rel-left)/Math.max(1,right-left)*(data.length-1));
+      show(Math.max(0,Math.min(data.length-1,index)));
+    }
+    svg.onpointermove=inspect;
+    svg.onpointerdown=inspect;
+    svg.onkeydown=event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      readout.setAttribute('aria-live','polite');
+      const next=event.key==='Home'?0:event.key==='End'?data.length-1:selected+(event.key==='ArrowRight'?1:-1);
+      show(Math.max(0,Math.min(data.length-1,next)));
+    };
+    const prior=data.findIndex(r=>r.date===readout.dataset.date);
+    show(prior<0?data.length-1:prior);
   }
   select.onchange=draw;
   draw();
+  if(!host.trendObserver && typeof ResizeObserver==='function'){
+    let lastWidth=svg.clientWidth;
+    host.trendObserver=new ResizeObserver(()=>{
+      if(svg.clientWidth && svg.clientWidth!==lastWidth){
+        lastWidth=svg.clientWidth;
+        select.onchange();
+      }
+    });
+    host.trendObserver.observe(svg);
+  }
 };

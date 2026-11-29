@@ -73,13 +73,14 @@
   const body=rows.map(a=>{
    const series=(a.prices||[]).slice(-21);
    const line=window.miniTrend(series, label(a)+' '+prices,a.currency,a.metrics.return_20);
-   return `<tr><td><button data-explorer-detail="${esc(a.symbol)}">${esc(label(a))}</button></td><td>${esc(a.sector)}</td><td>${num(a.metrics.close)} ${esc(a.currency)}<small>${esc(a.asof)}</small></td><td>${line}</td>${['return_20','return_60'].map(key=>{const v=a.metrics[key];return `<td data-sign="${Number.isFinite(v)?Math.sign(v):''}">${v>0?'+':''}${pct(v)}</td>`;}).join('')}<td>${pct(a.metrics.vol_20)}</td></tr>`;
+   const moveCell=value=>`<td data-sign="${Number.isFinite(value)?Math.sign(value):''}">${value>0?'+':''}${pct(value)}</td>`;
+   return `<tr><td><button data-explorer-detail="${esc(a.symbol)}">${esc(label(a))}</button><small>${esc(a.sector)}</small></td><td>${line}</td>${moveCell(a.metrics.return_20)}<td>${num(a.metrics.close)} ${esc(a.currency)}<small>${esc(a.asof)}</small></td>${moveCell(a.metrics.return_60)}<td>${pct(a.metrics.vol_20)}</td></tr>`;
   }).join('');
   return `<section class="panel"><div class="bar"><h2>${market==='us'?'股票观察池':'币种观察池'}</h2><span class="muted">${rows.length} / ${aa.length} 个标的</span></div>
   <p class="muted">近 20 ${market==='us'?'个交易日':'个日历日'} · ${prices} · 各行独立纵轴 · 红涨绿跌</p>
   <div class="filterbar"><label>代码 <input id="explorer-search" value="${esc(query)}" placeholder="输入代码"></label><label>行业 <select id="explorer-sector">${['全部',...new Set(aa.map(a=>a.sector))].map(s=>`<option ${s===sector?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label>排序 <select id="explorer-sort">${options}</select></label><button data-explorer-reset>重置筛选</button></div>
-  <div class="scroll"><table><thead><tr><th>标的</th><th>行业</th><th>收盘 / 日期</th><th>20 日走势</th><th>20 日涨跌</th><th>60 日涨跌</th><th>20 日年化波动</th></tr></thead><tbody>${body||'<tr><td colspan="7">没有符合条件的标的</td></tr>'}</tbody></table></div></section>`;
+  <div class="scroll"><table class="watchlist-trends"><thead><tr><th>标的 / 行业</th><th>20 日走势</th><th>20 日涨跌</th><th>收盘 / 日期</th><th>60 日涨跌</th><th>20 日年化波动</th></tr></thead><tbody>${body||'<tr><td colspan="6">没有符合条件的标的</td></tr>'}</tbody></table></div></section>`;
  }
  function strategy(){
   const a=assets(market).find(a=>a.symbol===selected[market])||assets(market)[0];if(!a)return '<p>暂无有效数据</p>';
