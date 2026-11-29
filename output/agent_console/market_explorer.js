@@ -54,11 +54,32 @@
   const lines=benchmarks.filter(a=>a.prices.slice(-60).map(p=>p.date).join()===baseDates).map(a=>{const p=a.prices.slice(-60);return {name:label(a),rows:p.map(x=>({date:x.date,value:x.value/p[0].value*100}))};});
   return cards([...benchmarks.slice(0,2).map(a=>[label(a)+' · 20 日涨跌',pct(a.metrics.return_20)]),['20 日均线高于 60 日均线',up+' / '+aa.length]])+`<section class="panel"><div class="bar"><h2>${market==='us'?'市场基准':'BTC / ETH'} · 近 60 根日线</h2><button data-explorer-nav="candidates">查看标的 →</button></div>${chart(lines,'价格归一化至 100')}${trendSummary(benchmarks)}${market==='us'?benchmarkNote:''}<p class="muted">首日 = 100；相同日期窗口。${market==='us'?'观察池是 12 只预选存续股票，趋势占比不代表全市场宽度。':'现货历史价格，不是合成盘口。'}</p></section><section class="panel"><h2>研究入口</h2><div class="actions section-gap"><button data-explorer-nav="candidates">筛选与标的详情</button><button data-explorer-nav="strategy">策略与基准对比</button><button data-explorer-nav="reports">${market==='us'?'Agent 研报与记录':'衍生品与风险观察'}</button></div></section>`;
  }
+ const sortChoices = {return_20:'20 日涨跌',return_60:'60 日涨跌',vol_20:'20 日年化波动'};
+ const sortByMarket = {us:'return_20',crypto:'return_20'};
+ document.addEventListener('change', e => {
+  if (e.target.id === 'explorer-sort' && Object.hasOwn(sortChoices,e.target.value)) {
+   sortByMarket[market] = e.target.value;
+   redraw();
+  }
+ });
  function candidates(){
   if(detailOpen){const a=assets(market).find(a=>a.symbol===selected[market]);return `<div class="bar report-tools"><button data-explorer-back>← 返回观察池</button>${select()}</div>`+detail(a);}
-  const aa=assets(market),rows=aa.filter(a=>(sector==='全部'||a.sector===sector)&&a.symbol.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.metrics.return_20-a.metrics.return_20);
-  const chosen=rows.find(a=>a.symbol===selected[market])||rows[0];
-  return `<section class="panel"><div class="bar"><h2>${market==='us'?'股票观察池':'币种观察池'}</h2><span class="muted">按 20 日涨跌排序</span></div><div class="filterbar"><label>代码 <input id="explorer-search" value="${esc(query)}" placeholder="输入代码"></label><label>行业 <select id="explorer-sector">${['全部',...new Set(aa.map(a=>a.sector))].map(s=>`<option ${s===sector?'selected':''}>${esc(s)}</option>`).join('')}</select></label><button data-explorer-reset>重置筛选</button></div><div class="scroll"><table><thead><tr><th>标的</th><th>行业</th><th>收盘</th><th>20 日</th><th>60 日</th><th>年化波动</th></tr></thead><tbody>${rows.map(a=>`<tr><td><button data-explorer-detail="${a.symbol}">${esc(label(a))}</button></td><td>${esc(a.sector)}</td><td>${num(a.metrics.close)} ${esc(a.currency)}</td><td>${pct(a.metrics.return_20)}</td><td>${pct(a.metrics.return_60)}</td><td>${pct(a.metrics.vol_20)}</td></tr>`).join('')||'<tr><td colspan="6">没有符合条件的标的</td></tr>'}</tbody></table></div><p class="muted">${rows.length} / ${aa.length} 个标的；动量排序仅供观察，不是全市场选股或实时交易信号。</p></section>`;
+  const aa=assets(market), key=sortByMarket[market];
+  const rows=aa.filter(a=>(sector==='全部'||a.sector===sector)&&a.symbol.toLowerCase().includes(query.toLowerCase()));
+  const rank=a=>Number.isFinite(a.metrics?.[key])?a.metrics[key]:-Infinity;
+  rows.sort((a,b)=>rank(b)-rank(a)||a.symbol.localeCompare(b.symbol));
+  const options=Object.entries(sortChoices).map(([k,v])=>`<option value="${k}" ${key===k?'selected':''}>${v}从高到低</option>`).join('');
+  const prices=market==='us'?'复权收盘价':'现货收盘价';
+  const body=rows.map(a=>{
+   const series=(a.prices||[]).slice(-21);
+   const line=window.miniTrend(series, label(a)+' '+prices,a.currency);
+   return `<tr><td><button data-explorer-detail="${esc(a.symbol)}">${esc(label(a))}</button></td><td>${esc(a.sector)}</td><td>${num(a.metrics.close)} ${esc(a.currency)}<small>${esc(a.asof)}</small></td><td>${line}</td><td>${pct(a.metrics.return_20)}</td><td>${pct(a.metrics.return_60)}</td><td>${pct(a.metrics.vol_20)}</td></tr>`;
+  }).join('');
+  return `<section class="panel"><div class="bar"><h2>${market==='us'?'股票观察池':'币种观察池'}</h2><span class="muted">${rows.length} / ${aa.length} 个标的</span></div>
+  <p class="muted">近 20 ${market==='us'?'个交易日':'个日历日'} · ${prices} · 各行独立纵轴</p>
+  <div class="filterbar"><label>代码 <input id="explorer-search" value="${esc(query)}" placeholder="输入代码"></label><label>行业 <select id="explorer-sector">${['全部',...new Set(aa.map(a=>a.sector))].map(s=>`<option ${s===sector?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  <label>排序 <select id="explorer-sort">${options}</select></label><button data-explorer-reset>重置筛选</button></div>
+  <div class="scroll"><table><thead><tr><th>标的</th><th>行业</th><th>收盘 / 日期</th><th>20 日走势</th><th>20 日涨跌</th><th>60 日涨跌</th><th>20 日年化波动</th></tr></thead><tbody>${body||'<tr><td colspan="7">没有符合条件的标的</td></tr>'}</tbody></table></div></section>`;
  }
  function strategy(){
   const a=assets(market).find(a=>a.symbol===selected[market])||assets(market)[0];if(!a)return '<p>暂无有效数据</p>';
