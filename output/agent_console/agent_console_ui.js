@@ -61,12 +61,12 @@ function operations(){const op=data.operations||{alerts:[],last_attempt:{}},a=op
 }
 function pnlBar(amount,extent){
  const width=50*Math.abs(amount)/extent;
- return `<span aria-hidden="true" style="display:block;position:relative;height:7px;min-width:60px;background:linear-gradient(90deg,transparent 49.5%,#758498 50%,transparent 50.5%)"><i style="position:absolute;top:2px;height:4px;border-radius:2px;left:${amount<0?50-width:50}%;width:${width}%;background:${amount<0?'#d17c53':'#339b87'}"></i></span>`;
+ return `<span aria-hidden="true" style="display:block;position:relative;height:7px;min-width:60px;background:linear-gradient(90deg,transparent 49.5%,#758498 50%,transparent 50.5%)"><i style="position:absolute;top:2px;height:4px;border-radius:2px;left:${amount<0?50-width:50}%;width:${width}%;background:${amount<0?'var(--loss)':'var(--gain)'}"></i></span>`;
 }
 function holdings(){
   const amounts=data.holdings.map(r=>r.net_pnl).filter(Number.isFinite);
   const extent=Math.max(1,...amounts.map(Math.abs));
-  el('holding-rows').innerHTML=data.holdings.map((r,i)=>`<tr><td><button type="button" data-holding="${i}" aria-pressed="${i===selectedHolding}">${esc(r.name)}<small>${esc(r.code)}</small></button></td><td>${r.trace?r.trace.currently_candidate?'仍在名单':'已不在名单':'未知'}</td><td>${num(r.value)}</td><td>${pct(r.weight)}</td><td>${num(r.net_pnl)}${Number.isFinite(r.net_pnl)?pnlBar(r.net_pnl,extent):''}</td></tr>`).join('');
+  el('holding-rows').innerHTML=data.holdings.map((r,i)=>`<tr><td><button type="button" data-holding="${i}" aria-pressed="${i===selectedHolding}">${esc(r.name)}<small>${esc(r.code)}</small></button></td><td>${r.trace?r.trace.currently_candidate?'仍在名单':'已不在名单':'未知'}</td><td>${num(r.value)}</td><td>${pct(r.weight)}</td><td data-sign="${Math.sign(r.net_pnl)}">${signed(r.net_pnl)}${Number.isFinite(r.net_pnl)?pnlBar(r.net_pnl,extent):''}</td></tr>`).join('');
   document.querySelectorAll('[data-holding]').forEach(b=>b.addEventListener('click',()=>{selectedHolding=Number(b.dataset.holding);holdings();}));
   const r=data.holdings[selectedHolding];if(!r){el('holding-detail').textContent='当前为空仓，尚无持仓可追溯。';return;}const t=r.trace;
   if(!t){el('holding-detail').textContent='该快照不含新增的追溯字段，请刷新最新工作台。';return;}
@@ -103,7 +103,7 @@ function priceLine(code){
    previous=Number.isFinite(price);
  });
  const label=dates[0]+' 至 '+dates.at(-1)+'，'+valid.length+' 个收盘价，区间 '+num(lo,2)+'–'+num(hi,2)+' 元';
- return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 94 28" style="width:94px;height:28px;color:var(--accent)"><title>${esc(label)}</title><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+ return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 94 28" class="mini-trend" data-sign="${priceMove(code)==null?'':Math.sign(priceMove(code))}"><title>${esc(label)}</title><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 function candidates(){
  const q=(el('candidate-search').value||'').trim().toLowerCase(),industry=el('candidate-industry').value||'';
@@ -113,13 +113,13 @@ function candidates(){
  const rank=r=>key==='move'?priceMove(r.code):/^[0-3]$/.test(key)?r.factors[Number(key)]:r.score;
  filtered.sort(key==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-CN'):(a,b)=>(rank(b)??-Infinity)-(rank(a)??-Infinity)||a.index-b.index);
  const dates=window.CANDIDATE_TRENDS?.asof===data.market_date?window.CANDIDATE_TRENDS.dates:[];
- el('trend-period').textContent=dates.length?`不复权收盘价 · ${dates[0]} 至 ${dates.at(-1)} · ${dates.length} 期快照 · 各行独立纵轴`:'暂无同期价格快照';
+ el('trend-period').textContent=dates.length?`不复权收盘价 · ${dates[0]} 至 ${dates.at(-1)} · ${dates.length} 期快照 · 各行独立纵轴 · 红涨绿跌`:'暂无同期价格快照';
  page=Math.min(page,Math.max(0,Math.ceil(filtered.length/10)-1));const visible=filtered.slice(page*10,page*10+10);
  if(!visible.some(r=>r.index===selected))selected=visible[0]?.index??-1;
  el('candidate-rows').innerHTML=visible.map(r=>{
    const move=priceMove(r.code);
    const scores=r.factors.map(v=>`<td><strong>${num(v,1)}</strong><div class="track" aria-hidden="true"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%"></div></div></td>`).join('');
-   return `<tr><td><button type="button" data-stock="${r.index}" aria-pressed="${r.index===selected}">${esc(r.name)}<small>${esc(r.code.split('.')[0])} · ${esc(r.industry)}</small></button></td><td>${priceLine(r.code)}</td><td>${move===null?'—':signed(move,pct)}</td><td><strong>${num(r.score,1)}</strong></td>${scores}</tr>`;
+   return `<tr><td><button type="button" data-stock="${r.index}" aria-pressed="${r.index===selected}">${esc(r.name)}<small>${esc(r.code.split('.')[0])} · ${esc(r.industry)}</small></button></td><td>${priceLine(r.code)}</td><td data-sign="${move===null?'':Math.sign(move)}">${move===null?'—':signed(move,pct)}</td><td><strong>${num(r.score,1)}</strong></td>${scores}</tr>`;
  }).join('')||'<tr><td colspan="8">当前条件下没有候选股票。</td></tr>';
  el('candidate-page').textContent=filtered.length?`${page*10+1}–${Math.min(page*10+10,filtered.length)} / ${filtered.length} 个匹配 · 全部 ${data.candidates.length} 只`:'0 个匹配';
  el('prev').disabled=page===0;el('next').disabled=(page+1)*10>=filtered.length;
@@ -138,8 +138,9 @@ function render(){
   el('content').hidden=false;const m=data.metrics,c=data.strategy_config;operations();reports();
   el('dates').innerHTML=[['行情日',data.market_date],['财务因子日',data.factor_date],['前瞻账本日',data.forward_date],['日报日期',h.report_date]].map(([k,v])=>`<div><span class="muted">${k}</span><strong>${esc(v)}</strong></div>`).join('');
   const daily=dailyPerformance(data.nav),latest=daily.at(-1);
-  el('metrics').innerHTML=[['最近交易日模拟损益 / 元',signed(latest?.pnl),latest?`${latest.date} · 单日收益率 ${signed(latest.return,pct)}`:'暂无记账记录'],['模拟净值 / 元',num(m.nav),'累计模拟损益 '+signed(m.net_pnl)+' 元'],['Sharpe · RF = 0',num(m.sharpe_rf0),`${m.invested_sessions} 个持仓日 / ${m.recorded_sessions} 条记录`],['最大回撤幅度',pct(Math.abs(m.max_drawdown)),'当前回撤 '+pct(Math.abs(m.current_drawdown))]].map(r=>`<div class="panel"><span class="muted">${esc(r[0])}</span><div class="value num">${esc(r[1])}</div><span class="muted">${esc(r[2])}</span></div>`).join('');
-  el('daily-rows').innerHTML=daily.slice(-10).reverse().map(r=>`<tr><td>${esc(r.date)}<small>${r.previous_date?'较 '+esc(r.previous_date):'较初始资金'}</small></td><td>${signed(r.pnl)}</td><td>${signed(r.return,pct)}</td><td>${num(r.nav)}</td></tr>`).join('')||'<tr><td colspan="4">暂无记账记录</td></tr>';
+  el('metrics').innerHTML=[['最近交易日模拟损益 / 元',signed(latest?.pnl),latest?`${latest.date} · 单日收益率 ${signed(latest.return,pct)}`:'暂无记账记录'],['模拟净值 / 元',num(m.nav),'累计模拟损益 '+signed(m.net_pnl)+' 元'],['Sharpe · RF = 0',num(m.sharpe_rf0),`${m.invested_sessions} 个持仓日 / ${m.recorded_sessions} 条记录`],['最大回撤幅度',pct(Math.abs(m.max_drawdown)),'当前回撤 '+pct(Math.abs(m.current_drawdown))]].map((r,i)=>`<div class="panel"><span class="muted">${esc(r[0])}</span><div class="value num" data-sign="${i===0?Math.sign(latest?.pnl):''}">${esc(r[1])}</div><span class="muted">${esc(r[2])}</span></div>`).join('');
+  window.renderDailyTrend?.(el('ashare-daily-plot'),daily.slice(-10).map(r=>({date:r.date,pnl:r.pnl,rate:r.return*100})),'元');
+  el('daily-rows').innerHTML=daily.slice(-10).reverse().map(r=>`<tr><td>${esc(r.date)}<small>${r.previous_date?'较 '+esc(r.previous_date):'较初始资金'}</small></td><td data-sign="${Math.sign(r.pnl)}">${signed(r.pnl)}</td><td data-sign="${Math.sign(r.return)}">${signed(r.return,pct)}</td><td>${num(r.nav)}</td></tr>`).join('')||'<tr><td colspan="4">暂无记账记录</td></tr>';
   const validReturn=typeof m.net_return==='number'&&Number.isFinite(m.net_return),validDay=typeof latest?.return==='number'&&Number.isFinite(latest.return);
   const navConclusion=validReturn&&validDay?(latest.return>0?'最近一期净值回升':latest.return<0?'最近一期净值回落':'最近一期净值持平')+(m.net_return<0?'，累计仍低于初始资金。':m.net_return>0?'，累计高于初始资金。':'，累计与初始资金持平。'):'可用记录不足，暂不判断净值趋势。';
   el('sample').innerHTML=`<strong>研究解读</strong><br><span>数据自动解读｜按净值与风险规则生成 · 账本截至 ${esc(data.forward_date||'未知')}</span><br><strong>${esc(navConclusion)}</strong><br>① 最近一期 ${esc(latest?.date||'未知')}：${esc(validDay?signed(latest.return,pct):'未取得')}；累计净收益 ${esc(validReturn?pct(m.net_return):'未取得')}。<br>② 当前回撤 ${esc(pct(Math.abs(m.current_drawdown)))}，历史最大回撤 ${esc(pct(Math.abs(m.max_drawdown)))}；已记录 ${esc(m.invested_sessions)} 个持仓日。<br><strong>后续观察：</strong>${esc(data.review?.action||'继续核对账本与数据完整性，待人工复核。')}<br><span>单期反弹不证明策略已恢复有效；包含空仓日。未在此核验收益归因，不推断涨跌原因，也不自动调整冻结规则。</span>`;

@@ -1,0 +1,16 @@
+:root{--gain:#ff9b9e;--loss:#72d8ac;--flat:#a8b3c4}
+body:has(#daily-head){--gain:#ad3041;--loss:#08744d;--flat:#657382}
+[data-sign="1"],.metric strong[data-sign="1"]{color:var(--gain)}
+[data-sign="-1"],.metric strong[data-sign="-1"]{color:var(--loss)}
+[data-sign="0"],.metric strong[data-sign="0"]{color:var(--flat)}
+.daily-plot{margin:14px 0 18px}
+.daily-plot header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0;margin:0;max-width:none}
+.daily-plot label,.daily-plot .legend{font-size:12px}
+.daily-plot select{font:inherit;color:inherit;border:1px solid var(--line,#c8d2dc);border-radius:5px;padding:4px 8px;background:var(--panel,#fff)}
+.daily-plot svg{display:block;width:100%;height:178px;margin:4px 0}
+.daily-plot svg text{font:11px system-ui,sans-serif;fill:var(--soft,#566a70)}
+.daily-plot .gridline{stroke:var(--line,#dbe2e6)}
+.daily-plot .baseline{stroke:var(--flat);stroke-dasharray:4 4}
+.daily-plot .gain-stop{stop-color:var(--gain)}.daily-plot .loss-stop{stop-color:var(--loss)}
+.daily-plot circle{fill:currentColor}
+.mini-trend{display:inline-block;vertical-align:middle;width:94px;height:28px;margin:0}
