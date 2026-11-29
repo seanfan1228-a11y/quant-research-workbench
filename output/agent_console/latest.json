@@ -2634,7 +2634,7 @@
     ]
   },
   "public_snapshot": {
-    "exported_at": "2026-11-29T14:09:07.189Z",
+    "exported_at": "2026-11-29T15:06:32.141Z",
     "mode": "read_only_synced_research",
     "live_updates": false,
     "periodic_sync": true
