@@ -1,8 +1,8 @@
 {
-  "exported_at": "2026-11-30T09:11:28.238Z",
+  "exported_at": "2026-12-02T13:14:38.410Z",
   "mode": "read_only_public_archive",
-  "source_generated_at": "2026-11-30T17:10:13.165050+08:00",
-  "market_date": "2026-11-27",
+  "source_generated_at": "2026-12-02T12:40:31.267929+08:00",
+  "market_date": "2026-12-01",
   "reports": [
     "output/agent_review/研究决策简报.md",
     "output/market_runtime/runs/20261022T160432_cd85207d/result.json",
@@ -65,16 +65,17 @@
     "output/日报_2026-11-26.md",
     "output/日报_2026-11-29.md",
     "output/日报_2026-11-30.md",
+    "output/日报_2026-12-02.md",
     "research/US_V3_DESIGN.md"
   ],
   "source_hashes": {
-    "output/agent_console/latest.json": "73a1411ea2be1392ee0025e8824e2aa6b26c27eb867196d06b1cf06705c6fdbb",
+    "output/agent_console/latest.json": "84d73d60cc1d5d2d7805b40aae0e8f2d1867d70e96281da49a5eb8d5e9985783",
     "output/agent_console/markets.json": "e91438d61ba85902cde795d32bad9821ff83213c1a6565da095e61b8ac6dc439",
     "output/agent_console/agent-research.json": "40a001c9e9361ba10504b7ff06783096f19e6a09ff300a0f2ee673c1d0182caa",
     "research/US_V3_DESIGN.md": "c05292bb955fdfee62f82ae975806bd9f4bba886095afd15602d7955245be307",
-    "output/agent_review/研究决策简报.md": "54df8bceb6870fb3f65a13e925c429c482d3eb0b9eecbbf1c14efea2816f1755",
+    "output/agent_review/研究决策简报.md": "e24ff7473acac72029181ca23ca53149af52dd460b6f65250f8562e332586072",
     "output/v2/验证报告.md": "45ec97f048bcbc35e31241913fd162a849cb0375d7ad3286effaf5d3b7e586c7",
-    "output/monitoring/attribution.json": "57f1127edfc5e23f6751316f9320a7e6b2f7fe8e1cb1d8c5be5abbecc64c0e2f",
+    "output/monitoring/attribution.json": "e934eb250e188f223e251ddee2ceaaf315c1033338af3f87dff242eb884b3d71",
     "output/us_validation/20261007T183857_07bd87/美股策略验证.md": "d90a7ae8d52d10dc97f896d8aa4a3a00af742ec12d06bf58211d84fdec6b389c",
     "output/us_validation/20261007T183857_07bd87/summary.json": "7ee436282dad46cc0344cc1440c0a431a4a6d4dc17871f1ecc2dbdcc7437fca0",
     "output/market_runtime/runs/20261022T160432_cd85207d/result.json": "288b75a6d64e73b327fe51048437aa06ffb0912d963607896c898cfe9c41ff5a",
