@@ -1,0 +1,31 @@
+#cn-review{scroll-margin-top:16px}
+#cn-review select{max-width:100%;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--bg);padding:8px 12px}
+#cn-review [data-summary] p{line-height:1.8;font-size:14px;margin:0 0 12px}
+#cn-review [data-summary] strong{color:var(--accent)}
+#cn-review summary{color:var(--accent);font-size:13px;font-weight:600;padding-top:12px;border-top:1px solid var(--line)}
+.cn-score,.cn-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.cn-score{column-gap:24px}
+.cn-score span{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;align-items:baseline}
+.cn-score b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cn-score meter{display:block;width:100%;height:6px;margin-top:6px;appearance:none;border:0;background:var(--line);border-radius:4px}
+.cn-score meter::-webkit-meter-bar{background:var(--line);border:0}
+.cn-score meter::-webkit-meter-optimum-value{background:var(--accent);border-radius:4px}
+.cn-score meter::-moz-meter-bar{background:var(--accent)}
+.cn-stages button{font-size:13px;padding:8px;color:var(--soft)}
+.cn-stages button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:650}
+.cn-opinions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin:20px 0}
+.cn-opinions article{border-left:3px solid var(--line);padding:0 14px;font-size:13px;line-height:1.8}
+.cn-opinions article:only-child{grid-column:1/-1}
+.cn-opinions h3{font-size:13px;color:var(--accent);margin:0 0 6px}
+.cn-opinions .cn-bull{border-color:var(--gain)}
+.cn-opinions .cn-bear{border-color:var(--loss)}
+.cn-bull h3{color:var(--gain)}
+.cn-bear h3{color:var(--loss)}
+.cn-opinions article strong{font-size:16px}
+.cn-opinions small{font-size:12px;color:var(--soft)}
+#cn-review [data-run]{margin-top:14px;font-size:13px}
+@media(max-width:650px){
+  .cn-stages,.cn-score{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+  .cn-opinions{grid-template-columns:1fr}
+  #cn-review select{width:100%}
+}

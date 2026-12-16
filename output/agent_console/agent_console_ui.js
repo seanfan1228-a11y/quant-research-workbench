@@ -135,7 +135,7 @@ function render(){
   if(!data){el('content').hidden=true;el('stamp').textContent='尚未加载有效快照';el('dates').innerHTML='';return;}
   const h=data.health;el('stamp').textContent=`检查生成：${data.generated_at} · ${statuses[h.status]||h.status}`;
   if(!data.metrics){el('content').hidden=true;el('dates').innerHTML='';el('error').hidden=false;el('error').textContent=(h.issues||[]).join('\n');return;}
-  el('content').hidden=false;const m=data.metrics,c=data.strategy_config;operations();reports();
+  el('content').hidden=false;const m=data.metrics,c=data.strategy_config;operations();reports();window.showCNReview?.(data);
   el('dates').innerHTML=[['行情日',data.market_date],['财务因子日',data.factor_date],['前瞻账本日',data.forward_date],['日报日期',h.report_date]].map(([k,v])=>`<div><span class="muted">${k}</span><strong>${esc(v)}</strong></div>`).join('');
   const daily=dailyPerformance(data.nav),latest=daily.at(-1);
   el('metrics').innerHTML=[['最近交易日模拟损益 / 元',signed(latest?.pnl),latest?`${latest.date} · 单日收益率 ${signed(latest.return,pct)}`:'暂无记账记录'],['模拟净值 / 元',num(m.nav),'累计模拟损益 '+signed(m.net_pnl)+' 元'],['Sharpe · RF = 0',num(m.sharpe_rf0),`${m.invested_sessions} 个持仓日 / ${m.recorded_sessions} 条记录`],['最大回撤幅度',pct(Math.abs(m.max_drawdown)),'当前回撤 '+pct(Math.abs(m.current_drawdown))]].map((r,i)=>`<div class="panel"><span class="muted">${esc(r[0])}</span><div class="value num" data-sign="${i===0?Math.sign(latest?.pnl):''}">${esc(r[1])}</div><span class="muted">${esc(r[2])}</span></div>`).join('');
