@@ -15,6 +15,25 @@
 
 ---
 
+## Multi-Agent 金融投研案例
+
+[核查 AAPL 研报](https://seanfan1228-a11y.github.io/quant-research-workbench/cases.html#agents) · [解释候选进出](https://seanfan1228-a11y.github.io/quant-research-workbench/cases.html#daily) · [查看策略实验](https://seanfan1228-a11y.github.io/quant-research-workbench/cases.html#strategy) · [区分模拟盘记录](https://seanfan1228-a11y.github.io/quant-research-workbench/cases.html#paper)
+
+[![并行取证、多空论证与风险复核](research-roles.svg)](https://seanfan1228-a11y.github.io/quant-research-workbench/cases.html#agents)
+
+**研究分工**　我基于 TradingAgents 配置研究角色、资料范围和提示词。基本面、技术面、新闻与情绪各自整理依据，多空双方交叉核对，风险 Agent 标记需要人确认的冲突和缺失来源。归档示例保留了 AAPL 的价格规则和研报时点，避免将均线判断混作模型输出。
+
+**每日监控**　2026 年 11 月 18 日的 A 股样例中，一只股票得分上升却退出名单。复盘时既要拆分四因子贡献，也要核对相对排名和行业名额。日更排名与月末模拟调仓分别处理。
+
+**策略验证**　金融行业目标权重上限由 40% 调至 30% 后，对照期内累计净收益下降 2.33 个百分点，最大回撤幅度增加 0.39 个百分点。因此保留原版，测试版留作后续研究。
+
+<details>
+<summary>查看两组历史回测及实验条件</summary>
+
+![回测区间、单边交易成本与两组策略表现](strategy-test.svg)
+
+</details>
+
 ## 先看 Demo
 
 无需安装或登录。这个仓库保存可直接访问的公开网站与经过校验的研究快照。

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从研报核查到策略验证 · Multi-Agent 金融投研</title><style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#0c121e;color:#eef4ff;font:16px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;--line:#303e56;--accent:#96b9ff;--soft:#b8c8de;--card:#141f30;--alert:#ffd198}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main,header,footer{width:min(1116px,92%);margin:auto}header,.row,.tabs,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row,header{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid var(--line);font-size:14px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(25px,3.2vw,40px);line-height:1.32;letter-spacing:-.02em;margin:25px 0 8px}h2{font-size:21px;line-height:1.46;margin:4px 0 12px}h3{font-size:16px}p,figcaption,li{color:var(--soft)}p+p{margin-top:9px}small,footer,figcaption,.small{font-size:13px;color:#a8bad2}strong{color:#f7faff}.eyebrow,.number{color:var(--accent);font:600 13px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.055em}.number{font-size:clamp(23px,3vw,36px);letter-spacing:-.04em}
+.tabs{margin:23px 0 16px;gap:9px}.tabs a,button,.button,select{font:600 14px/1.5 inherit;font-family:inherit;font-size:14px;line-height:1.5;border-radius:8px;background:#19263a;border:1px solid #394b64;color:#eaf2ff;padding:9px 14px;cursor:pointer;display:inline-block}.tabs a:hover,button:hover,.button:hover{border-color:var(--accent);text-decoration:none}.tabs a[aria-current],button[aria-pressed=true],.primary{color:#10213d;background:var(--accent);border-color:transparent;font-weight:700}
+.split,.pair,.stats,.trio{display:grid;gap:16px;grid-template-columns:1.08fr 1fr}.pair{grid-template-columns:1fr 1fr}.stats,.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.panel,.item,.callout{padding:clamp(17px,2.2vw,26px);background:var(--card);border:1px solid var(--line);border-radius:15px;min-width:0}.item,.callout{padding:13px 16px;background:#0e1827;border-radius:10px;font-size:15px}.callout{background:#192e45;border-color:#305579;color:#c9e4ff}.warn{color:var(--alert)}.warning{background:#30271e;border-color:#594532;color:var(--alert)}.space{margin-top:16px}.item+.item:not(.stats *,.trio *,.pair *),.item p{margin-top:6px}.buttons{gap:8px}.strip{height:8px;border-radius:4px;background:#34435b;margin:12px 0;overflow:hidden}.strip i{height:100%;display:block;background:var(--accent);border-radius:inherit}.warning .strip i{background:var(--alert)}
+table{width:100%;color:#d5e1f5;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:11px 6px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#adbfda}tr:last-child td{border:none}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;color:var(--accent)}details p{font-size:14px;white-space:pre-line;margin-top:8px}input[type=range]{width:100%;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;vertical-align:middle}label{display:block;color:#d2e0f4;font-size:15px}img,svg{display:block;max-width:100%;height:auto}.figure{border-radius:12px;border:1px solid var(--line);width:100%}footer{padding:20px 0 32px;margin-top:22px;border-top:1px solid var(--line)}.linkrow{margin-top:16px;display:flex;flex-wrap:wrap;gap:17px;font-size:14px}.plus{color:var(--accent)}
+@media(max-width:780px){.split,.pair{grid-template-columns:1fr}.panel{padding:16px}.tabs{gap:6px}.tabs a{font-size:13px;padding:7px 10px}.stats .item{padding:9px}.trio{grid-template-columns:1fr}.stats{gap:6px}.number{font-size:21px}.small,small{font-size:12px}td,th{font-size:13px;padding:8px 3px}header{padding:15px 0}.row{gap:7px}select{max-width:100%}.item{padding:12px}.buttons button{padding:8px 10px}}
+</style></head><body><header><strong>Multi-Agent 金融投研　<span class="eyebrow">/　案例复盘</span></strong><a href="./index.html">返回工作台 ↗</a></header>
+<main><h1>从研报核查到策略验证</h1><p>在同一工作台查看美股研究、A 股模拟与竞赛报告。三类记录有各自的时间和数据来源。</p>
+<nav class="tabs" aria-label="查看不同案例"><a href="#agents">Agent 分工</a><a href="#daily">每日归因</a><a href="#strategy">策略调整</a><a href="#paper">竞赛复盘</a></nav>
+<section data-id="agents"><div class="split"><div class="panel"><div class="eyebrow">美股归档　/　AAPL · 2026.10.23</div><h2>价格走强，研报为何仍待核查？</h2><div class="buttons" id="roles"><button value="0">基本面</button><button value="1">技术面</button><button value="2">新闻与情绪</button><button value="3">风险复核</button></div>
+<div class="item space" id="roleText" role="status"></div><div class="callout warning space"><strong>归档状态　资料有缺口</strong><br>保留价格规则产生的趋势判断，列明财报披露日期、公司新闻和报告时效需要复核。研究任务完成不代表证据齐全。</div>
+<p class="small space">按归档状态整理的角色示意。这里没有调用实时模型，也未把价格规则改写成模型输出。</p></div>
+<div class="panel"><div class="eyebrow">TradingAgents　/　分工与交付</div><h2>从独立取证到交叉核对</h2><a href="./research-roles.svg"><img class="figure" alt="多智能体并行分析、多空论证和风险复核结构图" src="./research-roles.svg"></a><p class="small space">点击放大。基于 TradingAgents 配置各角色的输入范围、提示词和研报核查步骤。本地任务运行时每 2.5 秒刷新进度，公开页展示归档。</p></div></div></section>
+<section data-id="daily" hidden><div class="split"><div class="panel"><div class="eyebrow">A 股前瞻模拟　/　2026.11.18</div><h2>得分都上升，为什么一进一出？</h2><div class="buttons" id="stocks"><button value="0">云铝股份 · 进入</button><button value="1">中国太保 · 退出</button></div><div id="stockText" class="space" role="status"></div>
+<p class="small space">变化量为综合评分的分值，和持仓收益分别计算。两例均为历史研究记录。</p></div>
+<div class="panel"><div class="eyebrow">每日检查　/　月末信号</div><h2>从排名更新到风险复核</h2><div class="item"><strong>01　对齐时间</strong><p>分别核对行情日、财务因子日和前瞻账本日。校验失败时保留上一次有效结果。</p></div><div class="item"><strong>02　复查进出</strong><p>检查动量、低波动、估值和盈利能力四项得分，再对照相对排名与每行业最多 4 只的约束。</p></div><div class="item"><strong>03　解释组合风险</strong><p>按个股和行业拆解模拟持仓损益，跟踪集中度与回撤。月末产生调仓信号，下一交易日开盘模拟执行。</p></div></div></div></section>
+<section data-id="strategy" hidden><div class="split"><div class="panel"><div class="eyebrow">单变量实验　/　历史回测</div><h2>行业权重上限从 40% 降到 30%</h2><p>假设降低金融行业集中度会减少组合回撤。保持其余规则一致，比较同一历史区间。</p><table class="space"><thead><tr><th>目标上限</th><th>累计净收益</th><th>最大回撤幅度</th></tr></thead><tbody><tr><td>40%　原版</td><td>48.06%</td><td>13.97%</td></tr><tr><td>30%　测试</td><td>45.73%</td><td>14.36%</td></tr></tbody></table>
+<div class="callout space"><strong>保留原策略</strong>　累计净收益下降 2.33 个百分点，最大回撤幅度增加 0.39 个百分点。这次调整未达到降低回撤的目标。</div><p class="small space">2024.01.02 至 2026.09.04，单边交易成本 0.10%。测试规则留在研究版本中，原前瞻记录保持独立。</p></div><div class="panel"><a href="./strategy-test.svg"><img src="./strategy-test.svg" alt="行业上限对照实验，回撤从 13.97% 增至 14.36%" class="figure"></a><details><summary>实验还需要验证什么？</summary><p>复查不同行情区间，并对交易成本做压力测试，避免把这一段回测直接外推到未来。</p></details></div></div></section>
+<section data-id="paper" hidden><div class="split"><div class="panel"><div class="eyebrow">IBKR PAPER　/　独立快照</div><h2>竞赛模拟盘的收益来自哪里？</h2><p>按报告日查净资产与现金，再看证券盯市、汇率折算、应计利息和未分类差额。累计 TWR 按每日时间加权收益复利计算，和金额损益分开展示。</p>
+<a class="button primary space" href="output/agent_console/competition.html">查看模拟盘报告与归因 ↗</a><p class="small space">行情日、报告日与同步时间可能不同。以报告页的日期与核验状态为准。</p></div>
+<div class="panel"><h2>三份记录，各自回答一个问题</h2><div class="item"><strong>美股研报</strong><p>研究观点依据哪些资料，还缺哪些来源？</p></div><div class="item"><strong>A 股前瞻模拟</strong><p>冻结规则之后，候选和模拟持仓如何变化？</p></div><div class="item"><strong>竞赛模拟盘</strong><p>公开报表记录了哪些表现，还存在哪些待核验差额？</p></div><p class="small space">模拟盘记录不能用来证明某一回测策略的实际执行或大赛官方成绩。</p></div></div></section>
+</main><footer>本页为只读历史案例，不连接账户、不执行交易。模拟结果不代表真实收益。　<a href="https://github.com/seanfan1228-a11y/quant-research-workbench#readme">项目说明与源码 ↗</a></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('.tabs a')];
+function showCase(){
+ const active=tabs.find(t=>t.hash===location.hash)||tabs[0];
+ for(const t of tabs){if(t===active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+ for(const p of document.querySelectorAll('[data-id]')) p.hidden='#'+p.dataset.id!==active.hash;
+}
+window.addEventListener('hashchange',showCase);showCase();
+const roles=[
+ ['财务证据需要日期','财务数据的披露日期尚未核验。先确认材料在研究时点已公开，再讨论盈利变化。'],
+ ['价格规则给出短期偏强信号','归档收盘数据中，20 日均线为 338.91 美元，60 日均线为 325.85 美元。近 20 日价格变化为 +1.95%。这组数字只说明价格走势。'],
+ ['公司新闻缺失','缺少同一时期的公司新闻。保留来源缺口，避免把缺少报道解释为没有风险事件。'],
+ ['暂缓确认跨来源结论','10 月 22 日的 Agent 研报与 10 月 23 日的价格数据分开保留。复查财报时间、补充新闻，再更新研究结论。']
+];
+const cases=[
+ ['+3.09','动量 +3.18 分，其他三项合计约 −0.09 分。','主要推动力来自动量。要解释入选，还需放回同日股票池核对排名。'],
+ ['+0.09','综合分小幅上升，仍然退出候选名单。','绝对分数无法解释出池原因。检查其他候选的相对排名，再检查行业名额，不凭分数推断唯一原因。']
+];
+function bind(group,data,render,defaultIndex){
+ const buttons=[...$(group).querySelectorAll('button')];
+ function choose(n){for(const b of buttons)b.setAttribute('aria-pressed',String(+b.value===n));render(data[n])}
+ for(const b of buttons)b.onclick=()=>choose(+b.value);
+ choose(defaultIndex);
+}
+bind('roles',roles,([h,p])=>$('roleText').innerHTML='<strong>'+h+'</strong><p>'+p+'</p>',3);
+bind('stocks',cases,([n,p,r])=>$('stockText').innerHTML='<div class="item"><div class="number">'+n+' 分</div><p>'+p+'</p></div><div class="callout space">'+r+'</div>',0);
+</script></body></html>
